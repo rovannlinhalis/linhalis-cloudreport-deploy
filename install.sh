@@ -189,8 +189,10 @@ ensure_port_available() {
 }
 
 validate_public_url() {
-    [[ "$1" =~ ^https?://[^/[:space:]]+/?$ ]] \
-        || fatal "A URL publica deve usar http:// ou https:// e nao pode conter caminho."
+    local authority='([[:alnum:].-]+|\[[[:xdigit:]:.]+\])(:([0-9]{1,5}))?'
+    [[ "$1" =~ ^https?://${authority}$ ]] || return 1
+    local port="${BASH_REMATCH[3]}"
+    [[ -z "$port" ]] || (( 10#$port >= 1 && 10#$port <= 65535 ))
 }
 
 ensure_download_tool() {
@@ -463,16 +465,26 @@ ensure_port_available "$APP_PORT"
 
 if [[ "$ACCESS_MODE" == "local" ]]; then
     DEFAULT_PUBLIC_URL="http://${DETECTED_SERVER_IP}:${APP_PORT}"
-    PUBLIC_URL_LABEL="Endereco da aplicacao na rede local (sem barra final)"
+    DEFAULT_PUBLIC_PROTOCOL="http"
 else
     DEFAULT_PUBLIC_URL=""
-    PUBLIC_URL_LABEL="URL publica HTTPS da aplicacao, por exemplo https://relatorios.exemplo.com (sem barra final)"
+    DEFAULT_PUBLIC_PROTOCOL="https"
 fi
 
 while :; do
-    prompt PUBLIC_URL "$PUBLIC_URL_LABEL" "$DEFAULT_PUBLIC_URL"
+    prompt PUBLIC_URL "Dominio ou URL da aplicacao (porta opcional)" "$DEFAULT_PUBLIC_URL"
     PUBLIC_URL="${PUBLIC_URL%/}"
+    if [[ -n "$PUBLIC_URL" && "$PUBLIC_URL" != *://* ]]; then
+        while :; do
+            prompt PUBLIC_PROTOCOL "Protocolo da aplicacao (http ou https)" "$DEFAULT_PUBLIC_PROTOCOL"
+            PUBLIC_PROTOCOL="${PUBLIC_PROTOCOL,,}"
+            [[ "$PUBLIC_PROTOCOL" == "http" || "$PUBLIC_PROTOCOL" == "https" ]] && break
+            printf 'Informe http ou https.\n'
+        done
+        PUBLIC_URL="${PUBLIC_PROTOCOL}://${PUBLIC_URL}"
+    fi
     validate_public_url "$PUBLIC_URL" && break
+    printf 'Informe um dominio ou URL HTTP/HTTPS sem caminho, consulta ou fragmento.\n'
 done
 
 if [[ "$ACCESS_MODE" == "proxy" && "$PUBLIC_URL" != https://* ]]; then
