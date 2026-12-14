@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "1.6.12.10",
-  "publishedAtUtc": "2026-12-13T01:38:46.838246Z",
-  "image": "docker.io/rovann/cloudreport:1.6.12.10",
+  "version": "1.6.12.11",
+  "publishedAtUtc": "2026-12-14T01:34:11.518027Z",
+  "image": "docker.io/rovann/cloudreport:1.6.12.11",
   "releaseNotesUrl": "https://github.com/rovannlinhalis/linhalis-cloudreport-deploy/blob/main/docs/release-notes.md",
   "updateInstructionsUrl": "https://github.com/rovannlinhalis/linhalis-cloudreport-deploy#atualização"
 }
